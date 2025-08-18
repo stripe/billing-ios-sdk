@@ -1,0 +1,6 @@
+{
+  "files.trimTrailingWhitespace": true,
+  "[swift]": {
+    "editor.formatOnSave": true,
+  }
+}
