@@ -57,7 +57,7 @@ internal struct StripeBuyButtonResponse: Codable {
   internal let branding_settings: StripeBrandingSettings
   internal let call_to_action: String?
   internal let checkout_url: String
-  internal let feature_flags: StripeFeatureFlags
+  internal let feature_flags: StripeFeatureFlags?
   internal let is_sandbox_merchant: Bool
   internal let layout: String
   internal let line_item_group: StripeLineItemGroup
@@ -82,6 +82,27 @@ internal struct StripeFeatureFlags: Codable {
   internal let use_optimized_images: Bool
   internal let enable_yearly_as_monthly_price_display: Bool
   internal let enable_cashapp_afterpay_logo: Bool
+
+  internal init(
+    use_optimized_images: Bool,
+    enable_yearly_as_monthly_price_display: Bool,
+    enable_cashapp_afterpay_logo: Bool
+  ) {
+    self.use_optimized_images = use_optimized_images
+    self.enable_yearly_as_monthly_price_display = enable_yearly_as_monthly_price_display
+    self.enable_cashapp_afterpay_logo = enable_cashapp_afterpay_logo
+  }
+
+  internal init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    self.use_optimized_images =
+      try container.decodeIfPresent(Bool.self, forKey: .use_optimized_images) ?? false
+    self.enable_yearly_as_monthly_price_display =
+      try container.decodeIfPresent(Bool.self, forKey: .enable_yearly_as_monthly_price_display)
+      ?? false
+    self.enable_cashapp_afterpay_logo =
+      try container.decodeIfPresent(Bool.self, forKey: .enable_cashapp_afterpay_logo) ?? false
+  }
 }
 
 internal struct StripeLineItemGroup: Codable {

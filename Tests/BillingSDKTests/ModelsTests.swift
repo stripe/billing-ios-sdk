@@ -417,4 +417,103 @@ final class StripeModelsTests: XCTestCase {
     XCTAssertEqual(errorResponse.error.message, "Invalid API key provided")
     XCTAssertEqual(errorResponse.error.type, "invalid_request_error")
   }
+
+  func testStripeBuyButtonResponseDecodingWithMissingFeatureFlags() throws {
+    let jsonString = """
+      {
+        "id": "bb_test_123",
+        "object": "buy_button",
+        "active": true,
+        "branding_settings": {
+          "background_color": "#FFFFFF",
+          "border_style": "solid",
+          "button_color": "#5469D4",
+          "font_family": "Inter"
+        },
+        "call_to_action": null,
+        "checkout_url": "https://checkout.example/bb_test_123",
+        "is_sandbox_merchant": false,
+        "layout": "button",
+        "line_item_group": {
+          "amount_total": "1999",
+          "currency": "usd",
+          "line_items": [
+            {
+              "id": "li_123",
+              "object": "item",
+              "amount_subtotal": 1999,
+              "amount_total": 1999,
+              "price": {
+                "id": "price_123",
+                "object": "price",
+                "active": true,
+                "billing_scheme": "per_unit",
+                "currency": "usd",
+                "custom_unit_amount": null,
+                "livemode": false,
+                "product": {
+                  "id": "prod_123",
+                  "object": "product",
+                  "active": true,
+                  "addons": null,
+                  "attributes": [],
+                  "description": null,
+                  "images": [],
+                  "livemode": false,
+                  "name": "Premium",
+                  "unit_label": null,
+                  "url": null
+                },
+                "recurring": {
+                  "aggregate_usage": null,
+                  "interval": "month",
+                  "interval_count": 1,
+                  "meter": null,
+                  "trial_period_days": null,
+                  "usage_type": "licensed"
+                },
+                "tax_behavior": "unspecified",
+                "tiers_mode": null,
+                "transform_quantity": null,
+                "type": "recurring",
+                "unit_amount": 1999,
+                "unit_amount_decimal": "1999"
+              }
+            }
+          ],
+          "trial_period_days": null
+        },
+        "livemode": false,
+        "locale": "en",
+        "merchant_id": "acct_123",
+        "show_supported_payment_methods": true,
+        "submit_type": "buy",
+        "supported_payment_methods": ["card"],
+        "supported_wallets": [],
+        "using_merchant_branding_settings": false
+      }
+      """
+
+    let jsonData = jsonString.data(using: .utf8)!
+    let decoder = JSONDecoder()
+    let decoded = try decoder.decode(StripeBuyButtonResponse.self, from: jsonData)
+
+    XCTAssertEqual(decoded.id, "bb_test_123")
+    XCTAssertTrue(decoded.active)
+    XCTAssertNil(decoded.feature_flags)
+  }
+
+  func testStripeFeatureFlagsDecodingDefaultsMissingKeysToFalse() throws {
+    let jsonString = """
+      {}
+      """
+
+    let jsonData = jsonString.data(using: .utf8)!
+    let decoder = JSONDecoder()
+    let decoded = try decoder.decode(StripeFeatureFlags.self, from: jsonData)
+
+    XCTAssertFalse(decoded.use_optimized_images)
+    XCTAssertFalse(decoded.enable_yearly_as_monthly_price_display)
+    XCTAssertFalse(decoded.enable_cashapp_afterpay_logo)
+  }
 }
